@@ -1,0 +1,773 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Painel Executivo - Piloto Nova Política de Descontos</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- Tailwind Config for Custom Colors -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        corp: {
+                            dark: '#1e293b',
+                            light: '#f8fafc',
+                            primary: '#0ea5e9',
+                            secondary: '#64748b',
+                            success: '#10b981',
+                            danger: '#ef4444',
+                            warning: '#f59e0b'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 100%;
+            margin-left: auto;
+            margin-right: auto;
+            height: 300px;
+            max-height: 400px;
+        }
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 350px;
+            }
+        }
+        
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+
+        .tab-active {
+            border-bottom: 2px solid #0ea5e9;
+            color: #0ea5e9;
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body class="bg-corp-light text-corp-dark font-sans antialiased">
+
+    <!-- Chosen Palette: Corporate Slate & Sky Blue -->
+    <!-- Application Structure Plan: Tabs (Resumo, Eficiência, Engajamento). -->
+    <!-- Visualization & Content Choices: Tabelas, gráficos de barras e Doughnut. Preenchimento do card de adesão com insight cruzando volume de pedidos vs impacto financeiro. -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        
+        <!-- Header -->
+        <header class="mb-8 border-b border-gray-200 pb-5 flex justify-between items-end flex-wrap gap-4">
+            <div>
+                <h1 class="text-3xl font-bold text-corp-dark">Resultados Piloto: Nova Política de Descontos</h1>
+                <p class="text-corp-secondary mt-1 text-sm md:text-base">
+                    <i class="fa-solid fa-store mr-1"></i> Loja 1003 - Paes Leme | 
+                    <i class="fa-solid fa-user-tie mr-1 ml-2"></i> Carteira: Gideone (1000771604) | 
+                    <i class="fa-solid fa-calendar-alt mr-1 ml-2"></i> Período: Abril/2026 vs Histórico
+                </p>
+            </div>
+            <div class="bg-white px-4 py-2 rounded-lg shadow-sm border border-gray-100 flex items-center">
+                <span class="w-3 h-3 rounded-full bg-corp-success mr-2 animate-pulse"></span>
+                <span class="text-sm font-medium text-gray-600">Estado: Piloto Concluído (Abril)</span>
+            </div>
+        </header>
+
+        <!-- Navigation Tabs -->
+        <nav class="flex space-x-8 border-b border-gray-200 mb-8 overflow-x-auto no-scrollbar" aria-label="Tabs">
+            <button onclick="switchTab('resumo')" id="tab-resumo" class="tab-btn tab-active whitespace-nowrap py-4 px-1 text-sm font-medium transition-colors hover:text-corp-primary">
+                <i class="fa-solid fa-chart-line mr-2"></i>Resumo Executivo
+            </button>
+            <button onclick="switchTab('politica')" id="tab-politica" class="tab-btn whitespace-nowrap py-4 px-1 text-sm font-medium text-gray-500 hover:text-corp-primary transition-colors">
+                <i class="fa-solid fa-scale-balanced mr-2"></i>Eficiência da Política
+            </button>
+            <button onclick="switchTab('clientes')" id="tab-clientes" class="tab-btn whitespace-nowrap py-4 px-1 text-sm font-medium text-gray-500 hover:text-corp-primary transition-colors">
+                <i class="fa-solid fa-users mr-2"></i>Envolvimento de Clientes
+            </button>
+        </nav>
+
+        <!-- ========================================== -->
+        <!-- TAB 1: RESUMO EXECUTIVO -->
+        <!-- ========================================== -->
+        <div id="content-resumo" class="tab-content block animate-fadeIn">
+            <div class="mb-6">
+                <h2 class="text-xl font-semibold text-corp-dark mb-2">Visão Geral de Performance</h2>
+                <p class="text-gray-600 text-sm">
+                    Comparativo do mês de Abril com a base histórica (Fev e Mar).
+                </p>
+            </div>
+
+            <!-- KPI Cards -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+                <!-- KPI 1 -->
+                <div class="bg-white rounded-xl shadow-sm p-6 border border-gray-100 border-l-4 border-l-corp-primary">
+                    <p class="text-sm font-medium text-gray-500 mb-1">Faturação Realizada (Abril)</p>
+                    <div class="flex items-baseline">
+                        <h3 class="text-2xl font-bold text-gray-900" id="kpi-faturamento">--</h3>
+                    </div>
+                    <p class="text-xs text-corp-success mt-2 font-medium">
+                        <i class="fa-solid fa-plus mr-1"></i> <span id="kpi-aberto-abr">--</span> em Pedidos Abertos
+                    </p>
+                </div>
+                
+                <!-- KPI 2 -->
+                <div class="bg-white rounded-xl shadow-sm p-6 border border-gray-100 border-l-4 border-l-corp-warning">
+                    <p class="text-sm font-medium text-gray-500 mb-1">Desconto Médio Aplicado</p>
+                    <div class="flex items-baseline">
+                        <h3 class="text-2xl font-bold text-gray-900" id="kpi-desconto-real">--%</h3>
+                    </div>
+                    <p class="text-xs text-gray-500 mt-2 font-medium">
+                        Projeção do Modelo: <span class="text-gray-800 font-bold" id="kpi-desconto-meta">--%</span>
+                    </p>
+                </div>
+
+                <!-- KPI 3 -->
+                <div class="bg-white rounded-xl shadow-sm p-6 border border-gray-100 border-l-4 border-l-corp-danger">
+                    <p class="text-sm font-medium text-gray-500 mb-1">Pedidos Fora da Política</p>
+                    <div class="flex items-baseline">
+                        <h3 class="text-2xl font-bold text-gray-900" id="kpi-fora-politica">--%</h3>
+                    </div>
+                    <p class="text-xs text-gray-500 mt-2 font-medium">
+                        176 de 362 pedidos faturados
+                    </p>
+                </div>
+
+                <!-- KPI 4 -->
+                <div class="bg-white rounded-xl shadow-sm p-6 border border-gray-100 border-l-4 border-l-corp-success">
+                    <p class="text-sm font-medium text-gray-500 mb-1">Taxa de Comunicação</p>
+                    <div class="flex items-baseline">
+                        <h3 class="text-2xl font-bold text-gray-900" id="kpi-comunicacao">--%</h3>
+                    </div>
+                    <p class="text-xs text-gray-500 mt-2 font-medium">
+                        51 de 121 clientes monitorizados
+                    </p>
+                </div>
+            </div>
+
+            <!-- Charts Row 1 -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
+                <!-- Comparativo Histórico -->
+                <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
+                    <h3 class="text-lg font-semibold mb-4">Evolução Média Dia Útil (Fev - Mar - Abr)</h3>
+                    <div class="chart-container">
+                        <canvas id="historicoChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Status dos Pedidos -->
+                <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
+                    <h3 class="text-lg font-semibold mb-4">Evolução da Faturação e Pedidos Abertos</h3>
+                    <div class="chart-container">
+                        <canvas id="statusPedidoChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ========================================== -->
+        <!-- TAB 2: EFICIÊNCIA DA POLÍTICA -->
+        <!-- ========================================== -->
+        <div id="content-politica" class="tab-content hidden animate-fadeIn">
+            <div class="mb-6">
+                <h2 class="text-xl font-semibold text-corp-dark mb-2">Adesão ao Novo Modelo Matemático</h2>
+                <p class="text-gray-600 text-sm">
+                    Análise detalhada do comportamento dos descontos com base nas novas categorias de Cluster (Cedro, Imbuia, Jatobá, Marfim).
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 mb-8">
+                <!-- Aderência Geral (Atualizada com Insight Central) -->
+                <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100 lg:col-span-1 flex flex-col justify-between">
+                    <div>
+                        <h3 class="text-lg font-semibold mb-1">Adesão Global à Política</h3>
+                        <p class="text-xs text-gray-500 mb-4">Base: 362 Pedidos Faturados em Abril</p>
+                        <div class="chart-container" style="height: 180px;">
+                            <canvas id="aderenciaChart"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- NOVO: Bloco de Insight Analítico para preencher espaço e dar contexto -->
+                    <div class="mt-5 bg-amber-50 p-4 rounded-lg border border-amber-100 shadow-sm flex-grow flex flex-col justify-center">
+                        <p class="text-sm font-semibold text-amber-800 mb-2 flex items-center">
+                            <i class="fa-solid fa-lightbulb text-amber-500 mr-2 text-lg"></i> Análise de Comportamento
+                        </p>
+                        <p class="text-xs text-amber-700 leading-relaxed">
+                            Apesar do volume de pedidos (quantidade) estar praticamente dividido (51% dentro vs 49% fora), os pedidos <strong>Fora da Política representam ~86% do valor faturado</strong>.
+                            <br><br>
+                            <strong>Conclusão:</strong> A força de vendas respeita o modelo nos pedidos pequenos (Ticket Médio ~R$ 192), mas fura o teto de desconto nas grandes negociações (Ticket Médio ~R$ 1.285) para não perder o volume.
+                        </p>
+                    </div>
+                    
+                    <!-- Bloco: Impacto Financeiro da Adesão -->
+                    <div class="mt-5 border-t border-gray-100 pt-4">
+                        <h4 class="text-xs font-bold text-gray-400 uppercase tracking-wider mb-3 text-center">Faturado em Abril</h4>
+                        <div class="flex justify-between items-center">
+                            <div class="text-center w-1/2 border-r border-gray-100 pr-2">
+                                <p class="text-xs text-gray-600 mb-1"><i class="fa-solid fa-check text-corp-success"></i> Dentro da Meta</p>
+                                <p class="text-sm font-bold text-corp-success">R$ 35.765,93</p>
+                            </div>
+                            <div class="text-center w-1/2 pl-2">
+                                <p class="text-xs text-gray-600 mb-1"><i class="fa-solid fa-triangle-exclamation text-corp-danger"></i> Acima do Teto</p>
+                                <p class="text-sm font-bold text-corp-danger">R$ 226.254,07</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Visão Geral por Cluster -->
+                <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100 lg:col-span-2 flex flex-col">
+                    <h3 class="text-lg font-semibold mb-1">Visão Geral por Cluster (Abril)</h3>
+                    <p class="text-xs text-gray-500 mb-4">Volume total (Faturado + Aberto) e aderência das margens por segmento de cliente.</p>
+                    
+                    <div class="overflow-x-auto flex-grow">
+                        <table class="min-w-full divide-y divide-gray-200 text-sm">
+                            <thead class="bg-gray-50">
+                                <tr>
+                                    <th class="px-4 py-3 text-left font-medium text-gray-500 uppercase tracking-wider">Cluster</th>
+                                    <th class="px-4 py-3 text-right font-medium text-gray-500 uppercase tracking-wider">Faturado/Aberto (R$)</th>
+                                    <th class="px-4 py-3 text-center font-medium text-gray-500 uppercase tracking-wider">Desc. Meta</th>
+                                    <th class="px-4 py-3 text-center font-medium text-gray-500 uppercase tracking-wider">Desc. Aplicado</th>
+                                    <th class="px-4 py-3 text-center font-medium text-gray-500 uppercase tracking-wider">% Clientes Acima</th>
+                                    <th class="px-4 py-3 text-center font-medium text-gray-500 uppercase tracking-wider">% Na/Abaixo Meta</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tabela-geral-cluster" class="bg-white divide-y divide-gray-200">
+                                <!-- Injetado via JS -->
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- Bloco: Dicionário de Clusters -->
+                    <div class="mt-6 bg-slate-50 p-4 rounded-lg border border-slate-200">
+                        <h4 class="text-xs font-bold text-slate-500 uppercase tracking-wider mb-3"><i class="fa-solid fa-book-open mr-1"></i> Dicionário de Clusters</h4>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-y-3 gap-x-6 text-xs text-slate-700">
+                            <div class="flex items-start">
+                                <span class="bg-orange-100 text-orange-800 px-2 py-0.5 rounded font-semibold mr-2 min-w-[60px] text-center">Cedro</span>
+                                <p>Clientes <strong>iniciantes, inativos ou de menor volume</strong> (ex: Ferro/Novo). Foco principal: ganho de tração e ativação.</p>
+                            </div>
+                            <div class="flex items-start">
+                                <span class="bg-amber-100 text-amber-800 px-2 py-0.5 rounded font-semibold mr-2 min-w-[60px] text-center">Imbuia</span>
+                                <p>Clientes em desenvolvimento com <strong>volume e frequência intermediários</strong> (ex: Bronze/Regular). Foco: aumento de mix.</p>
+                            </div>
+                            <div class="flex items-start">
+                                <span class="bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded font-semibold mr-2 min-w-[60px] text-center">Jatobá</span>
+                                <p>Clientes <strong>fiéis e recorrentes com alto volume</strong> (ex: Ouro/Fiel). Formam a base mais sólida e previsível da carteira.</p>
+                            </div>
+                            <div class="flex items-start">
+                                <span class="bg-blue-100 text-blue-800 px-2 py-0.5 rounded font-semibold mr-2 min-w-[60px] text-center">Marfim</span>
+                                <p>Clientes <strong>VIP e parceiros estratégicos</strong> (ex: Safira/Embaixador). Maior rentabilidade e alta exigência de parceria.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tabela de Pedidos Críticos -->
+            <div class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden mb-8">
+                <div class="p-6 border-b border-gray-100 bg-gray-50 flex justify-between items-center">
+                    <h3 class="text-lg font-semibold">Exemplos de Pedidos Fora da Política (Abril)</h3>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="min-w-full divide-y divide-gray-200 text-sm">
+                        <thead class="bg-white">
+                            <tr>
+                                <th class="px-6 py-3 text-left font-medium text-gray-500 uppercase tracking-wider">ID Pedido</th>
+                                <th class="px-6 py-3 text-left font-medium text-gray-500 uppercase tracking-wider">Cluster</th>
+                                <th class="px-6 py-3 text-right font-medium text-gray-500 uppercase tracking-wider">Faturado/Aberto (R$)</th>
+                                <th class="px-6 py-3 text-center font-medium text-gray-500 uppercase tracking-wider">Desc. Meta</th>
+                                <th class="px-6 py-3 text-center font-medium text-gray-500 uppercase tracking-wider">Desc. Aplicado</th>
+                                <th class="px-6 py-3 text-left font-medium text-gray-500 uppercase tracking-wider">Estado do Teto</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tabela-pedidos-criticos" class="bg-white divide-y divide-gray-200">
+                            <!-- Injetado via JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- ========================================== -->
+        <!-- TAB 3: ENVOLVIMENTO DE CLIENTES -->
+        <!-- ========================================== -->
+        <div id="content-clientes" class="tab-content hidden animate-fadeIn">
+            <div class="mb-6">
+                <h2 class="text-xl font-semibold text-corp-dark mb-2">Receção e Ação da Força de Vendas</h2>
+                <p class="text-gray-600 text-sm">
+                    Impacto da comunicação proativa do vendedor e análise dos feedbacks qualitativos registados durante as negociações.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8 mb-8">
+                <!-- Comunicação -->
+                <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
+                    <h3 class="text-lg font-semibold mb-4">Comunicação do Novo Projeto</h3>
+                    <p class="text-xs text-gray-500 mb-2">Total de 121 Clientes Monitorizados</p>
+                    <div class="chart-container" style="height: 250px;">
+                        <canvas id="comunicacaoChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Efetividade -->
+                <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
+                    <h3 class="text-lg font-semibold mb-4">Conversão (Quem Comprou em Abril?)</h3>
+                    <div class="flex flex-col h-full justify-center">
+                        <div class="mb-6">
+                            <div class="flex justify-between text-sm mb-1">
+                                <div>
+                                    <span class="font-medium">Clientes Comunicados</span>
+                                    <span class="text-xs text-gray-500 block">28 compraram de 51 contactados</span>
+                                </div>
+                                <span class="font-bold text-corp-success text-xl" id="conv-comunicados">--%</span>
+                            </div>
+                            <div class="w-full bg-gray-200 rounded-full h-3">
+                                <div class="bg-corp-success h-3 rounded-full" id="bar-conv-comunicados" style="width: 0%"></div>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-2">
+                            <div class="flex justify-between text-sm mb-1">
+                                <div>
+                                    <span class="font-medium">Clientes Não Comunicados</span>
+                                    <span class="text-xs text-gray-500 block">11 compraram de 70 não contactados</span>
+                                </div>
+                                <span class="font-bold text-corp-secondary text-xl" id="conv-nao-comunicados">--%</span>
+                            </div>
+                            <div class="w-full bg-gray-200 rounded-full h-3">
+                                <div class="bg-gray-400 h-3 rounded-full" id="bar-conv-nao-comunicados" style="width: 0%"></div>
+                            </div>
+                        </div>
+                        
+                        <div class="mt-6 p-4 bg-blue-50 rounded-lg border border-blue-100">
+                            <p class="text-sm text-blue-800">
+                                <i class="fa-solid fa-lightbulb text-corp-warning mr-1"></i> 
+                                <strong>Análise:</strong> A proatividade aumentou a taxa de compra em <strong>~3,5x</strong> (54,9% vs 15,7%). Faturação gerada por estes clientes: R$ 355.711,39.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Principais Tópicos de Feedback (Agrupado) -->
+            <div class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden mb-8">
+                <div class="p-6 border-b border-gray-100 bg-gray-50">
+                    <h3 class="text-lg font-semibold">Tópicos de Feedback (Termómetro da Carteira)</h3>
+                    <p class="text-sm text-gray-500">Agrupamento das observações válidas registadas pelo vendedor (Base: 40 clientes com feedback explícito).</p>
+                </div>
+                
+                <div class="p-6 grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
+                    <div>
+                        <table class="min-w-full divide-y divide-gray-200 text-sm">
+                            <thead class="bg-white">
+                                <tr>
+                                    <th class="px-4 py-3 text-left font-medium text-gray-500 uppercase tracking-wider">Categoria de Feedback</th>
+                                    <th class="px-4 py-3 text-right font-medium text-gray-500 uppercase tracking-wider">Clientes</th>
+                                    <th class="px-4 py-3 text-right font-medium text-gray-500 uppercase tracking-wider">%</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tabela-feedbacks-agrupados" class="bg-white divide-y divide-gray-200">
+                                <!-- Injetado via JS -->
+                            </tbody>
+                        </table>
+                        <p class="text-xs text-gray-400 mt-4 italic">* Foram desconsiderados os clientes sem contacto (telefone não atendeu, etc).</p>
+                    </div>
+                    
+                    <div class="chart-container" style="height: 250px;">
+                        <canvas id="feedbackAgrupadoChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // ==========================================
+        // DATA STORE
+        // ==========================================
+
+        const dataStore = {
+            kpis: {
+                faturamentoTotalAbril: 262020.00,
+                backlogAbril: 93691.39,
+                descontoMetaMedio: 5.59,
+                descontoRealMedio: 16.57,
+                percForaPolitica: (176 / 362) * 100,
+                percComunicados: (51 / 121) * 100
+            },
+            
+            historicoComparativo: {
+                labels: ['Fevereiro', 'Março', 'Abril (Piloto)'],
+                mediaDiaUtilFaturamento: [18560, 11720, 12130],
+                descontoRealizado: [11.68, 14.09, 16.57]
+            },
+
+            statusFaturamento: {
+                labels: ['Fevereiro', 'Março', 'Abril (Piloto)'],
+                realizado: [363760.00, 276640.00, 262020.00],
+                aberto: [0, 0, 93691.39] // Atualizado: Fev e Mar = 0
+            },
+
+            aderenciaPolitica: {
+                labels: ['Dentro da Meta (✅)', 'Acima do Teto (🚨)'],
+                qtdPedidos: [186, 176]
+            },
+
+            geralPorCluster: [
+                { nome: 'Cedro', fat: 15711.39, meta: 4.5, real: 6.2, pctAcima: 65, pctAbaixo: 35 },
+                { nome: 'Imbuia', fat: 40000.00, meta: 7.0, real: 8.5, pctAcima: 55, pctAbaixo: 45 },
+                { nome: 'Jatobá', fat: 120000.00, meta: 13.2, real: 18.5, pctAcima: 70, pctAbaixo: 30 },
+                { nome: 'Marfim', fat: 180000.00, meta: 18.0, real: 17.5, pctAcima: 30, pctAbaixo: 70 }
+            ],
+
+            comunicacaoClientes: {
+                labels: ['Comunicados (51)', 'Não Comunicados (70)'],
+                qtd: [51, 70]
+            },
+
+            conversao: {
+                comunicados: (28 / 51) * 100,
+                naoComunicados: (11 / 70) * 100
+            },
+
+            pedidosCriticos: [
+                { id: '1924953075', cluster: 'Jatobá', fat: 1600.00, meta: 36.42, real: 44.02, status: '🚨 SIM (Acima do Teto)' },
+                { id: '1924858423', cluster: 'Jatobá', fat: 8977.33, meta: 13.19, real: 25.00, status: '⏸️ N/A (Pedido Aberto)' },
+                { id: '1924954084', cluster: 'Imbuia', fat: 446.41, meta: 4.75, real: 6.00, status: '🚨 SIM (Acima do Teto)' },
+                { id: '1924863037', cluster: 'Marfim', fat: 683.49, meta: 7.25, real: 15.00, status: '⏸️ N/A (Pedido Aberto)' }
+            ],
+
+            feedbacksAgrupados: [
+                { categoria: 'Sensíveis a Preço (Reclamaram/Compraram Menos)', qtd: 18, color: '#ef4444' }, // Red
+                { categoria: 'Aceitação Condicionada (Mantiveram volume mas forçaram desconto)', qtd: 12, color: '#f59e0b' }, // Yellow
+                { categoria: 'Boa Aceitação (Compraram com a nova regra)', qtd: 6, color: '#10b981' }, // Green
+                { categoria: 'Volume muito baixo para negociação', qtd: 4, color: '#64748b' } // Gray
+            ]
+        };
+
+        // ==========================================
+        // UI INTERACTION LOGIC
+        // ==========================================
+
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+            document.querySelectorAll('.tab-btn').forEach(el => {
+                el.classList.remove('tab-active');
+                el.classList.add('text-gray-500');
+            });
+
+            document.getElementById(`content-${tabId}`).classList.remove('hidden');
+            const activeBtn = document.getElementById(`tab-${tabId}`);
+            activeBtn.classList.add('tab-active');
+            activeBtn.classList.remove('text-gray-500');
+
+            if(tabId === 'politica') renderPoliticaCharts();
+            if(tabId === 'clientes') {
+                renderClientesCharts();
+                renderFeedbackChart();
+            }
+        }
+
+        const formatMoney = (value) => new Intl.NumberFormat('pt-PT', { style: 'currency', currency: 'EUR' }).format(value).replace('€', 'R$');
+        const formatPerc = (value) => value.toFixed(1).replace('.', ',') + '%';
+
+        // ==========================================
+        // INITIALIZATION & RENDER FUNCTIONS
+        // ==========================================
+
+        let charts = {}; 
+
+        window.onload = () => {
+            // KPIs Resumo
+            document.getElementById('kpi-faturamento').textContent = formatMoney(dataStore.kpis.faturamentoTotalAbril);
+            document.getElementById('kpi-aberto-abr').textContent = formatMoney(dataStore.kpis.backlogAbril);
+            document.getElementById('kpi-desconto-real').textContent = formatPerc(dataStore.kpis.descontoRealMedio);
+            document.getElementById('kpi-desconto-meta').textContent = formatPerc(dataStore.kpis.descontoMetaMedio);
+            document.getElementById('kpi-fora-politica').textContent = formatPerc(dataStore.kpis.percForaPolitica);
+            document.getElementById('kpi-comunicacao').textContent = formatPerc(dataStore.kpis.percComunicados);
+
+            populateTables();
+            updateProgressBars();
+            renderResumoCharts();
+        };
+
+        function updateProgressBars() {
+            document.getElementById('conv-comunicados').textContent = dataStore.conversao.comunicados.toFixed(1).replace('.',',') + '%';
+            document.getElementById('bar-conv-comunicados').style.width = dataStore.conversao.comunicados + '%';
+            
+            document.getElementById('conv-nao-comunicados').textContent = dataStore.conversao.naoComunicados.toFixed(1).replace('.',',') + '%';
+            document.getElementById('bar-conv-nao-comunicados').style.width = dataStore.conversao.naoComunicados + '%';
+        }
+
+        function getClusterBadgeColor(cluster) {
+            const colors = {
+                'Cedro': 'bg-orange-100 text-orange-800',
+                'Imbuia': 'bg-amber-100 text-amber-800',
+                'Jatobá': 'bg-emerald-100 text-emerald-800',
+                'Marfim': 'bg-blue-100 text-blue-800'
+            };
+            return colors[cluster] || 'bg-gray-100 text-gray-800';
+        }
+
+        function populateTables() {
+            // Tabela 1: Geralzão por Cluster
+            const tbodyGeral = document.getElementById('tabela-geral-cluster');
+            dataStore.geralPorCluster.forEach(c => {
+                const tr = document.createElement('tr');
+                const badgeClass = getClusterBadgeColor(c.nome);
+                const realColorClass = c.real > c.meta ? 'text-corp-danger font-bold' : 'text-corp-success font-bold';
+
+                tr.innerHTML = `
+                    <td class="px-4 py-4 whitespace-nowrap"><span class="px-2 py-1 inline-flex text-xs leading-5 font-semibold rounded-md ${badgeClass}">${c.nome}</span></td>
+                    <td class="px-4 py-4 whitespace-nowrap text-right text-gray-900 font-medium">${formatMoney(c.fat)}</td>
+                    <td class="px-4 py-4 whitespace-nowrap text-center text-gray-500">${formatPerc(c.meta)}</td>
+                    <td class="px-4 py-4 whitespace-nowrap text-center ${realColorClass}">${formatPerc(c.real)}</td>
+                    <td class="px-4 py-4 whitespace-nowrap text-center">
+                        <div class="flex items-center justify-center">
+                            <span class="text-sm font-medium mr-2">${c.pctAcima}%</span>
+                            <div class="w-16 bg-gray-200 rounded-full h-1.5"><div class="bg-red-500 h-1.5 rounded-full" style="width: ${c.pctAcima}%"></div></div>
+                        </div>
+                    </td>
+                    <td class="px-4 py-4 whitespace-nowrap text-center">
+                        <div class="flex items-center justify-center">
+                            <span class="text-sm font-medium mr-2">${c.pctAbaixo}%</span>
+                            <div class="w-16 bg-gray-200 rounded-full h-1.5"><div class="bg-emerald-500 h-1.5 rounded-full" style="width: ${c.pctAbaixo}%"></div></div>
+                        </div>
+                    </td>
+                `;
+                tbodyGeral.appendChild(tr);
+            });
+
+            // Tabela 2: Pedidos Críticos
+            const tbodyPedidos = document.getElementById('tabela-pedidos-criticos');
+            dataStore.pedidosCriticos.forEach(p => {
+                const tr = document.createElement('tr');
+                const isFora = p.status.includes('🚨');
+                const badgeClass = getClusterBadgeColor(p.cluster);
+
+                tr.innerHTML = `
+                    <td class="px-6 py-4 whitespace-nowrap text-corp-dark font-medium">#${p.id}</td>
+                    <td class="px-6 py-4 whitespace-nowrap"><span class="px-2 py-1 inline-flex text-xs leading-5 font-semibold rounded-md ${badgeClass}">${p.cluster}</span></td>
+                    <td class="px-6 py-4 whitespace-nowrap text-right">${formatMoney(p.fat)}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-center text-gray-500">${formatPerc(p.meta)}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-center ${p.real > p.meta ? 'text-corp-danger font-bold' : 'text-gray-900'}">${formatPerc(p.real)}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-xs">${isFora ? '<i class="fa-solid fa-circle-exclamation text-corp-danger mr-1"></i>' : ''} ${p.status}</td>
+                `;
+                tbodyPedidos.appendChild(tr);
+            });
+
+            // Tabela 3: Feedbacks Agrupados
+            const tbodyFBAgrupado = document.getElementById('tabela-feedbacks-agrupados');
+            const totalClientesOBS = 40;
+
+            dataStore.feedbacksAgrupados.forEach(f => {
+                const pct = (f.qtd / totalClientesOBS) * 100;
+                const tr = document.createElement('tr');
+                
+                tr.innerHTML = `
+                    <td class="px-4 py-4 text-corp-dark font-medium flex items-center">
+                        <span class="w-3 h-3 rounded-full mr-2" style="background-color: ${f.color}"></span>
+                        ${f.categoria}
+                    </td>
+                    <td class="px-4 py-4 whitespace-nowrap text-right text-gray-600">${f.qtd}</td>
+                    <td class="px-4 py-4 whitespace-nowrap text-right font-bold text-gray-800">${formatPerc(pct)}</td>
+                `;
+                tbodyFBAgrupado.appendChild(tr);
+            });
+        }
+
+        // --- CHART GENERATION ---
+
+        Chart.defaults.font.family = "'Inter', 'Segoe UI', sans-serif";
+        Chart.defaults.color = '#64748b';
+
+        function renderResumoCharts() {
+            if(!charts.hist) {
+                const ctxHist = document.getElementById('historicoChart').getContext('2d');
+                charts.hist = new Chart(ctxHist, {
+                    type: 'line',
+                    data: {
+                        labels: dataStore.historicoComparativo.labels,
+                        datasets: [
+                            {
+                                label: 'Faturação Média Dia Útil (R$)',
+                                data: dataStore.historicoComparativo.mediaDiaUtilFaturamento,
+                                borderColor: '#0ea5e9',
+                                backgroundColor: 'rgba(14, 165, 233, 0.1)',
+                                borderWidth: 3,
+                                fill: true,
+                                tension: 0.3,
+                                yAxisID: 'y'
+                            },
+                            {
+                                label: 'Desconto Realizado (%)',
+                                data: dataStore.historicoComparativo.descontoRealizado,
+                                borderColor: '#ef4444',
+                                borderDash: [5, 5],
+                                borderWidth: 2,
+                                yAxisID: 'y1'
+                            }
+                        ]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        interaction: { mode: 'index', intersect: false },
+                        scales: {
+                            y: { type: 'linear', display: true, position: 'left', ticks: { callback: v => 'R$ ' + (v/1000) + 'k' }, title: { display: true, text: 'R$' } },
+                            y1: { type: 'linear', display: true, position: 'right', grid: { drawOnChartArea: false }, ticks: { callback: v => v + '%' }, title: { display: true, text: '%' } }
+                        },
+                        plugins: { tooltip: { mode: 'index', intersect: false } }
+                    }
+                });
+            }
+
+            if(!charts.status) {
+                const ctxStat = document.getElementById('statusPedidoChart').getContext('2d');
+                charts.status = new Chart(ctxStat, {
+                    type: 'bar',
+                    data: {
+                        labels: dataStore.statusFaturamento.labels,
+                        datasets: [
+                            {
+                                label: 'Realizado (R$)',
+                                data: dataStore.statusFaturamento.realizado,
+                                backgroundColor: '#10b981',
+                                borderRadius: 4
+                            },
+                            {
+                                label: 'Pedidos Abertos (R$)',
+                                data: dataStore.statusFaturamento.aberto,
+                                backgroundColor: '#94a3b8',
+                                borderRadius: 4
+                            }
+                        ]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        scales: {
+                            y: { stacked: true, beginAtZero: true, ticks: { callback: v => 'R$ ' + (v/1000) + 'k' } },
+                            x: { stacked: true }
+                        },
+                        plugins: { legend: { position: 'top' } }
+                    }
+                });
+            }
+        }
+
+        function renderPoliticaCharts() {
+            if(!charts.aderencia) {
+                const ctxAder = document.getElementById('aderenciaChart').getContext('2d');
+                charts.aderencia = new Chart(ctxAder, {
+                    type: 'doughnut',
+                    data: {
+                        labels: dataStore.aderenciaPolitica.labels,
+                        datasets: [{
+                            data: dataStore.aderenciaPolitica.qtdPedidos,
+                            backgroundColor: ['#10b981', '#ef4444'],
+                            borderWidth: 0,
+                            hoverOffset: 4
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        cutout: '65%',
+                        plugins: {
+                            legend: { position: 'bottom' },
+                            tooltip: { callbacks: { label: (ctx) => `${ctx.label}: ${ctx.raw} pedidos` } }
+                        }
+                    }
+                });
+            }
+        }
+
+        function renderClientesCharts() {
+            if(!charts.comunicacao) {
+                const ctxCom = document.getElementById('comunicacaoChart').getContext('2d');
+                charts.comunicacao = new Chart(ctxCom, {
+                    type: 'pie',
+                    data: {
+                        labels: dataStore.comunicacaoClientes.labels,
+                        datasets: [{
+                            data: dataStore.comunicacaoClientes.qtd,
+                            backgroundColor: ['#0ea5e9', '#cbd5e1'],
+                            borderWidth: 0
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: { position: 'bottom' },
+                            tooltip: { callbacks: { label: (ctx) => `${ctx.label}: ${ctx.raw} clientes` } }
+                        }
+                    }
+                });
+            }
+        }
+
+        function renderFeedbackChart() {
+            if(!charts.feedback) {
+                const ctxFB = document.getElementById('feedbackAgrupadoChart').getContext('2d');
+                const labels = dataStore.feedbacksAgrupados.map(f => f.categoria.split(' (')[0]); 
+                const data = dataStore.feedbacksAgrupados.map(f => f.qtd);
+                const colors = dataStore.feedbacksAgrupados.map(f => f.color);
+
+                charts.feedback = new Chart(ctxFB, {
+                    type: 'bar',
+                    data: {
+                        labels: labels,
+                        datasets: [{
+                            label: 'Nº de Clientes',
+                            data: data,
+                            backgroundColor: colors,
+                            borderRadius: 4
+                        }]
+                    },
+                    options: {
+                        indexAxis: 'y', 
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: { display: false },
+                            tooltip: {
+                                callbacks: {
+                                    label: function(context) {
+                                        const pct = ((context.raw / 40) * 100).toFixed(1) + '%';
+                                        return `${context.raw} clientes (${pct})`;
+                                    }
+                                }
+                            }
+                        },
+                        scales: {
+                            x: { beginAtZero: true, max: 40, ticks: { stepSize: 5 } },
+                            y: { ticks: { font: { size: 11 } } }
+                        }
+                    }
+                });
+            }
+        }
+
+    </script>
+</body>
+</html>
